@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Principles of Communication Systems — Exam Triage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#0e141d;--surface:#161f2c;--surface-2:#1d2836;--surface-3:#243040;--line:#2a3a4d;
+    --ink:#e8eef5;--ink-dim:#9fb0c3;--ink-faint:#6c7e93;
+    --accent:#7c8cff;--accent-soft:rgba(124,140,255,.14);
+    --amber:#f2b03d;--amber-soft:rgba(242,176,61,.16);
+    --safe:#37d39a;--safe-soft:rgba(55,211,154,.16);--safe-glow:rgba(55,211,154,.4);
+    --on-accent:#0e141d;--radius:14px;--shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  [data-theme="light"]{
+    --bg:#eef2f7;--surface:#fff;--surface-2:#f3f6fb;--surface-3:#e8edf5;--line:#dde5ef;
+    --ink:#16202c;--ink-dim:#4f6072;--ink-faint:#8395a8;
+    --accent:#4d5cdb;--accent-soft:rgba(77,92,219,.10);
+    --amber:#c9821a;--amber-soft:rgba(201,130,26,.12);
+    --safe:#16a571;--safe-soft:rgba(22,165,113,.12);--safe-glow:rgba(22,165,113,.3);
+    --on-accent:#fff;--shadow:0 8px 26px rgba(40,60,90,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:72px;transition:background .3s,color .3s}
+  .katex{font-size:.95em}
+
+  /* ---- sticky bar ---- */
+  .bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .bar-inner{max-width:740px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px}
+  .bar-title{font-family:'Space Grotesk';font-weight:600;font-size:.82rem;letter-spacing:.02em;white-space:nowrap}
+  .bar-title span{color:var(--ink-faint);font-weight:400;display:block;font-size:.66rem;letter-spacing:.04em}
+  .safe-count{display:flex;align-items:center;gap:9px;margin-left:auto}
+  .lamps{display:flex;gap:5px}
+  .lamp{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.35s}
+  .lamp.on{background:var(--safe);box-shadow:0 0 8px var(--safe-glow)}
+  .count-txt{font-family:'Space Mono';font-size:.74rem;color:var(--ink-dim);white-space:nowrap}
+  .count-txt b{color:var(--ink)}
+  .icon-btn{background:var(--surface-2);border:1px solid var(--line);color:var(--ink-dim);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:.95rem;display:grid;place-items:center;transition:.2s;flex-shrink:0}
+  .icon-btn:hover{color:var(--ink);border-color:var(--accent)}
+
+  /* ---- layout ---- */
+  .wrap{max-width:740px;margin:0 auto;padding:0 18px}
+  .hero{padding:34px 0 16px}
+  .hero h1{font-family:'Space Grotesk';font-weight:700;font-size:1.9rem;line-height:1.1;letter-spacing:-.01em}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--ink-dim);font-size:.95rem;margin-top:10px;max-width:54ch}
+
+  /* ---- module card ---- */
+  .mod{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;overflow:hidden;transition:border-color .4s,box-shadow .4s}
+  .mod.safe{border-color:color-mix(in srgb,var(--safe) 55%,transparent);box-shadow:0 0 0 1px var(--safe-soft),var(--shadow)}
+  .mod-head{display:flex;align-items:center;gap:13px;padding:16px 17px}
+  .mod-num{font-family:'Space Grotesk';font-weight:700;font-size:1.1rem;letter-spacing:.01em;color:var(--on-accent);background:var(--accent);border-radius:10px;padding:8px 12px;flex-shrink:0;box-shadow:0 3px 10px var(--accent-soft);transition:background .4s}
+  .mod.safe .mod-num{background:var(--safe);box-shadow:0 3px 12px var(--safe-glow)}
+  .mod-titles{flex:1;min-width:0}
+  .mod-titles h2{font-family:'Space Grotesk';font-weight:600;font-size:1.02rem;line-height:1.2}
+  .mod-titles .sub{color:var(--ink-faint);font-size:.76rem;margin-top:2px}
+  .status{display:flex;align-items:center;gap:7px;flex-shrink:0}
+  .status-lamp{width:11px;height:11px;border-radius:50%;background:var(--ink-faint);opacity:.5;transition:.4s}
+  .mod.partial .status-lamp{background:var(--amber);opacity:1}
+  .mod.safe .status-lamp{background:var(--safe);opacity:1;box-shadow:0 0 12px var(--safe-glow);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 6px var(--safe-glow)}50%{box-shadow:0 0 18px var(--safe-glow)}}
+  .status-txt{font-size:.72rem;color:var(--ink-faint);font-weight:500;white-space:nowrap;display:none}
+  @media(min-width:480px){.status-txt{display:block}}
+  .mod.partial .status-txt{color:var(--amber)}
+  .mod.safe .status-txt{color:var(--safe)}
+  .mod-body{padding:0 17px 10px}
+  .section-label{font-family:'Space Mono';font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin:6px 0 9px}
+
+  /* ---- topic row ---- */
+  .topic{padding:11px 0;border-top:1px solid var(--line)}
+  .topic:first-of-type{border-top:none}
+  .topic-main{display:flex;gap:12px;align-items:flex-start}
+  .topic-info{flex:1;min-width:0}
+  .topic-title{font-size:.9rem;font-weight:500;line-height:1.35}
+  .topic-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:6px}
+  .hint{color:var(--ink);background:var(--surface-2);padding:4px 10px;border-radius:7px;display:inline-block;line-height:1.3}
+  .note{font-size:.79rem;color:var(--ink-dim);font-style:italic}
+  .freq{font-family:'Space Mono';display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;border:1px solid transparent;line-height:1}
+  .freq b{font-size:.76rem;font-weight:700}
+  .freq .lbl{font-weight:400;font-size:.6rem;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+  .freq.high{background:var(--accent);color:var(--on-accent)}
+  .freq.mid{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 38%,transparent)}
+  .freq.low{background:transparent;color:var(--ink-faint);border-color:var(--line)}
+  .toggle{display:flex;gap:5px;flex-shrink:0}
+  .tg{border:1px solid var(--line);background:var(--surface-2);color:var(--ink-faint);font-size:.72rem;font-weight:500;padding:5px 10px;border-radius:8px;cursor:pointer;transition:.18s;white-space:nowrap;font-family:'Inter'}
+  .tg:hover{color:var(--ink)}
+  .tg.shaky.active{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  .tg.got.active{background:var(--safe-soft);border-color:var(--safe);color:var(--safe)}
+
+  /* ---- answer collapsible ---- */
+  details.answer{margin-top:9px}
+  details.answer summary{
+    list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    font-size:.76rem;color:var(--accent);font-weight:500;padding:0;
+  }
+  details.answer summary::-webkit-details-marker{display:none}
+  details.answer summary .achev{transition:.2s;font-size:.7rem;color:var(--accent)}
+  details.answer[open] summary .achev{transform:rotate(90deg)}
+  details.answer summary:hover{text-decoration:underline}
+  .answer-box{
+    margin-top:8px;padding:14px 15px;background:var(--surface-2);
+    border-left:2px solid var(--accent);border-radius:0 10px 10px 0;
+    font-size:.85rem;color:var(--ink);line-height:1.7;
+  }
+  .answer-box .marks-badge{
+    display:inline-block;font-family:'Space Mono';font-size:.64rem;
+    background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+    padding:2px 8px;border-radius:5px;margin-bottom:10px;letter-spacing:.04em;
+  }
+  .answer-box h4{font-family:'Space Grotesk';font-size:.82rem;font-weight:600;color:var(--ink);margin:10px 0 4px}
+  .answer-box h4:first-of-type{margin-top:0}
+  .answer-box p{margin:4px 0}
+  .answer-box ul,.answer-box ol{padding-left:18px;margin:5px 0}
+  .answer-box li{margin:3px 0}
+  .answer-box .eq{
+    margin:8px 0;padding:8px 12px;background:var(--surface-3);
+    border-radius:8px;overflow-x:auto;text-align:center;
+  }
+  .answer-box .diagram{
+    margin:10px 0;padding:12px 14px;background:var(--surface-3);
+    border-radius:8px;font-family:'Space Mono';font-size:.73rem;
+    color:var(--ink-dim);line-height:1.9;overflow-x:auto;white-space:pre;
+  }
+  .answer-box .key{color:var(--safe);font-weight:600}
+  .answer-box table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.82rem}
+  .answer-box th{background:var(--surface-3);padding:6px 10px;font-weight:600;text-align:left;border:1px solid var(--line)}
+  .answer-box td{padding:5px 10px;border:1px solid var(--line)}
+
+  /* ---- backups ---- */
+  details.extra{margin:4px 0 12px;border-top:1px solid var(--line)}
+  details.extra summary{list-style:none;cursor:pointer;padding:11px 0 4px;font-size:.78rem;color:var(--ink-dim);display:flex;align-items:center;gap:7px;font-weight:500}
+  details.extra summary::-webkit-details-marker{display:none}
+  details.extra summary .chev{transition:.2s;color:var(--ink-faint)}
+  details.extra[open] summary .chev{transform:rotate(90deg)}
+
+  /* ---- all safe ---- */
+  .all-safe{text-align:center;padding:22px 18px;margin:18px 0;border-radius:var(--radius);background:var(--safe-soft);border:1px solid color-mix(in srgb,var(--safe) 45%,transparent);display:none}
+  .all-safe.show{display:block;animation:rise .5s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .all-safe h3{font-family:'Space Grotesk';color:var(--safe);font-size:1.1rem;margin-bottom:5px}
+  .all-safe p{color:var(--ink-dim);font-size:.88rem}
+
+  /* ---- shaky strip ---- */
+  .shaky-strip{margin:26px 0 8px;padding:16px 17px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  .shaky-strip h3{font-family:'Space Grotesk';font-size:.95rem;display:flex;align-items:center;gap:8px}
+  .shaky-strip h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+  .shaky-strip .sub{color:var(--ink-faint);font-size:.8rem;margin:4px 0 0}
+  .shaky-list{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .shaky-list li{display:flex;gap:9px;align-items:baseline;font-size:.86rem;padding:8px 11px;background:var(--amber-soft);border-radius:8px}
+  .shaky-list li .mtag{font-family:'Space Mono';font-size:.66rem;color:var(--amber);flex-shrink:0}
+  .shaky-empty{color:var(--ink-faint);font-size:.84rem;margin-top:10px}
+
+  /* ---- formula sheet ---- */
+  details.sheet{margin:18px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  details.sheet summary{list-style:none;cursor:pointer;padding:16px 17px;font-family:'Space Grotesk';font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:9px}
+  details.sheet summary::-webkit-details-marker{display:none}
+  details.sheet summary .chev{margin-left:auto;color:var(--ink-faint);transition:.2s}
+  details.sheet[open] summary .chev{transform:rotate(90deg)}
+  .sheet-grid{padding:0 17px 17px;display:grid;gap:1px;background:var(--line);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+  .sheet-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);padding:10px 12px;font-size:.82rem}
+  .sheet-row .k{color:var(--ink-dim);flex-shrink:0;font-size:.8rem}
+  .sheet-row .v .katex{font-size:.88em}
+
+  footer{max-width:740px;margin:30px auto 0;padding:18px;text-align:center;color:var(--ink-faint);font-size:.78rem;border-top:1px solid var(--line)}
+  footer b{color:var(--ink-dim);font-weight:600}
+  footer .note{margin-top:5px;font-size:.72rem}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-inner">
+    <div class="bar-title">PCS Triage<span>BEC402 · VTU Sem 4</span></div>
+    <div class="safe-count">
+      <div class="lamps" id="lamps"></div>
+      <span class="count-txt">Safe <b id="safeNum">0</b>/5</span>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    <button class="icon-btn" id="resetBtn" title="Reset progress" aria-label="Reset">⟲</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Study what's <em>guaranteed</em>.<br>Skip what isn't.</h1>
+    <p>One full question per module passes you. Lock the must-dos, turn each module green, move on. Priorities ranked by frequency across 6 past papers. Tap ▸ VTU Answer on any topic to read the exam-ready answer.</p>
+  </div>
+
+  <div id="modules"></div>
+
+  <div class="all-safe" id="allSafe">
+    <h3>All 5 modules safe.</h3>
+    <p>You've covered enough to answer a full question in every module. Get some rest.</p>
+  </div>
+
+  <div class="shaky-strip">
+    <h3><span class="dot"></span>Final-30-minutes list</h3>
+    <p class="sub">Everything you flagged <b>Shaky</b> collects here.</p>
+    <ul class="shaky-list" id="shakyList"></ul>
+    <p class="shaky-empty" id="shakyEmpty">Nothing flagged yet. Tap <b>Shaky</b> on a topic and it'll appear here.</p>
+  </div>
+
+  <details class="sheet">
+    <summary>Formula sheet — last-minute glance <span class="chev">›</span></summary>
+    <div class="sheet-grid" id="sheet"></div>
+  </details>
+</div>
+
+<footer>
+  <div>Built for VTU Principles of Communication Systems students · by <b>Nijagowda Patil</b></div>
+  <div class="note">Progress saves on this device only.</div>
+</footer>
+
+<script>
+/* ============================================================
+   MODULES DATA
+   answer: HTML string rendered inside .answer-box
+   marks: used for badge display only
+============================================================ */
+const MODULES = [
+{
+  num:"M1", name:"Random Signals & Probability", sub:"Correlation, probability, Gaussian process",
+  mustDos:[
+    {
+      id:"m1-autocorr", t:"Autocorrelation & cross-correlation — define + properties", f:"6/6",
+      formula:"R_{XX}(\\tau)=E[X(t)\\cdot X(t+\\tau)]",
+      marks:10,
+      answer:`<span class="marks-badge">10 MARKS</span>
+<h4>Autocorrelation Function (ACF)</h4>
+<p><span class="key">Definition:</span> The autocorrelation of a random process X(t) is the statistical average of the product of X at time t and X at time t+τ.</p>
+<div class="eq" data-tex="R_{XX}(\\tau) = E[X(t) \\cdot X(t+\\tau)]"></div>
+<h4>Properties of Autocorrelation</h4>
+<ul>
+<li><b>P1 — Maximum at origin:</b> R(0) ≥ |R(τ)| for all τ. The maximum value occurs at τ = 0.</li>
+<li><b>P2 — Even function:</b> R(−τ) = R(τ). ACF is always symmetric about the origin.</li>
+<li><b>P3 — Value at origin = mean square:</b> R(0) = E[X²(t)] = mean square (power) of the process.</li>
+<li><b>P4 — Approaches zero:</b> As τ \\to ∞, R(τ) \\to [E[X(t)]]² (square of mean) for ergodic processes.</li>
+<li><b>P5 — Non-negative power spectrum:</b> The Fourier transform of R(τ), i.e. the PSD S(f), is always ≥ 0.</li>
+</ul>
+<h4>Cross-Correlation Function (CCF)</h4>
+<p><span class="key">Definition:</span> Measures similarity between two different processes X(t) and Y(t).</p>
+<div class="eq" data-tex="R_{XY}(\\tau) = E[X(t) \\cdot Y(t+\\tau)]"></div>
+<h4>Properties of Cross-Correlation</h4>
+<ul>
+<li><b>Not necessarily even:</b> R_XY(τ) ≠ R_XY(−τ) in general. Instead R_XY(−τ) = R_YX(τ).</li>
+<li><b>Bounded:</b> |R_XY(τ)|² ≤ R_XX(0) · R_YY(0)</li>
+<li><b>Independent processes:</b> If X and Y are independent, R_XY(τ) = E[X]·E[Y] (product of means).</li>
+</ul>
+<h4>Key difference</h4>
+<p>ACF measures a signal's similarity with a <b>delayed version of itself</b>. CCF measures similarity between <b>two different signals</b>.</p>`
+    },
+    {
+      id:"m1-condprob", t:"Conditional probability — prove P(B/A) = P(A/B)·P(B)/P(A)", f:"6/6",
+      formula:"P(B|A)=\\frac{P(A|B)\\cdot P(B)}{P(A)}",
+      marks:6,
+      answer:`<span class="marks-badge">6 MARKS</span>
+<h4>Definition of Conditional Probability</h4>
+<p>The conditional probability of event B given that event A has occurred is:</p>
+<div class="eq" data-tex="P(B|A) = \\frac{P(A \\cap B)}{P(A)}, \\quad P(A) > 0"></div>
+<h4>Proof of Bayes' Theorem</h4>
+<p><b>Step 1:</b> From the definition of conditional probability:</p>
+<div class="eq" data-tex="P(B|A) = \\frac{P(A \\cap B)}{P(A)} \\quad \\cdots (1)"></div>
+<p><b>Step 2:</b> Similarly, for P(A|B):</p>
+<div class="eq" data-tex="P(A|B) = \\frac{P(A \\cap B)}{P(B)} \\quad \\cdots (2)"></div>
+<p><b>Step 3:</b> From equation (2):</p>
+<div class="eq" data-tex="P(A \\cap B) = P(A|B) \\cdot P(B) \\quad \\cdots (3)"></div>
+<p><b>Step 4:</b> Substitute (3) into (1):</p>
+<div class="eq" data-tex="\\boxed{P(B|A) = \\frac{P(A|B) \\cdot P(B)}{P(A)}}"></div>
+<p>This is <span class="key">Bayes' Theorem</span> — it allows reversing the conditioning.</p>
+<h4>Example</h4>
+<p>If P(A) = 0.4, P(B) = 0.3, P(A|B) = 0.5, then:<br>
+P(B|A) = (0.5 \\times 0.3) / 0.4 = <b>0.375</b></p>`
+    },
+... (file continues unchanged)
